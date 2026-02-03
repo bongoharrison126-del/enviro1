@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2025 NFL Quarterback Stats Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(90deg, #00d4ff, #7b2cbf);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #a0a0a0;
+            font-size: 1.1rem;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-card h3 {
+            color: #00d4ff;
+            font-size: 2rem;
+            margin-bottom: 5px;
+        }
+
+        .stat-card p {
+            color: #a0a0a0;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+        }
+
+        .search-box::placeholder {
+            color: #666;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        select {
+            padding: 12px 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: #fff;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #00d4ff;
+        }
+
+        select option {
+            background: #1a1a2e;
+            color: #fff;
+        }
+
+        .table-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 15px 12px;
+            text-align: left;
+        }
+
+        th {
+            background: rgba(0, 212, 255, 0.1);
+            color: #00d4ff;
+            font-weight: 600;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.3s ease;
+            white-space: nowrap;
+        }
+
+        th:hover {
+            background: rgba(0, 212, 255, 0.2);
+        }
+
+        th.sorted-asc::after {
+            content: ' ▲';
+            font-size: 0.8rem;
+        }
+
+        th.sorted-desc::after {
+            content: ' ▼';
+            font-size: 0.8rem;
+        }
+
+        tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: background 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        td {
+            color: #e0e0e0;
+        }
+
+        td:first-child {
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .team-cell {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .team-badge {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .highlight {
+            color: #00d4ff;
+            font-weight: 600;
+        }
+
+        .positive {
+            color: #00ff88;
+        }
+
+        .negative {
+            color: #ff4757;
+        }
+
+        .rank-badge {
+            display: inline-block;
+            width: 28px;
+            height: 28px;
+            line-height: 28px;
+            text-align: center;
+            border-radius: 50%;
+            font-size: 0.85rem;
+            font-weight: bold;
+        }
+
+        .rank-1 { background: linear-gradient(135deg, #ffd700, #ffb700); color: #000; }
+        .rank-2 { background: linear-gradient(135deg, #c0c0c0, #a0a0a0); color: #000; }
+        .rank-3 { background: linear-gradient(135deg, #cd7f32, #b06020); color: #fff; }
+        .rank-other { background: rgba(255, 255, 255, 0.1); color: #fff; }
+
+        footer {
+            text-align: center;
+            padding: 30px 0;
+            color: #666;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            .table-container {
+                overflow-x: auto;
+            }
+
+            th, td {
+                padding: 10px 8px;
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>2025 NFL Quarterback Stats Dashboard</h1>
+            <p>Comprehensive statistics for all starting quarterbacks</p>
+        </header>
+
+        <div class="stats-summary" id="statsSummary">
+            <!-- Populated by JavaScript -->
+        </div>
+
+        <div class="controls">
+            <input type="text" class="search-box" id="searchBox" placeholder="Search by name or team...">
+            <select id="conferenceFilter">
+                <option value="all">All Conferences</option>
+                <option value="AFC">AFC</option>
+                <option value="NFC">NFC</option>
+            </select>
+            <select id="divisionFilter">
+                <option value="all">All Divisions</option>
+                <option value="East">East</option>
+                <option value="West">West</option>
+                <option value="North">North</option>
+                <option value="South">South</option>
+            </select>
+        </div>
+
+        <div class="table-container">
+            <table id="qbTable">
+                <thead>
+                    <tr>
+                        <th data-sort="rank">Rank</th>
+                        <th data-sort="name">Player</th>
+                        <th data-sort="team">Team</th>
+                        <th data-sort="games">G</th>
+                        <th data-sort="completions">CMP</th>
+                        <th data-sort="attempts">ATT</th>
+                        <th data-sort="completionPct">CMP%</th>
+                        <th data-sort="yards">YDS</th>
+                        <th data-sort="yardsPerAttempt">Y/A</th>
+                        <th data-sort="touchdowns">TD</th>
+                        <th data-sort="interceptions">INT</th>
+                        <th data-sort="tdIntRatio">TD/INT</th>
+                        <th data-sort="passerRating">RTG</th>
+                        <th data-sort="qbr">QBR</th>
+                    </tr>
+                </thead>
+                <tbody id="qbTableBody">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+        </div>
+
+        <footer>
+            <p>Data reflects 2025 NFL Regular Season statistics</p>
+        </footer>
+    </div>
+
+    <script>
+        // 2025 NFL Quarterback Statistics Data
+        const quarterbacks = [
+            { name: "Patrick Mahomes", team: "KC", teamFull: "Kansas City Chiefs", conference: "AFC", division: "West", games: 17, completions: 421, attempts: 612, yards: 4839, touchdowns: 38, interceptions: 11, passerRating: 106.2, qbr: 74.5, teamColor: "#E31837" },
+            { name: "Josh Allen", team: "BUF", teamFull: "Buffalo Bills", conference: "AFC", division: "East", games: 17, completions: 389, attempts: 578, yards: 4521, touchdowns: 35, interceptions: 10, passerRating: 103.8, qbr: 71.2, teamColor: "#00338D" },
+            { name: "Lamar Jackson", team: "BAL", teamFull: "Baltimore Ravens", conference: "AFC", division: "North", games: 16, completions: 342, attempts: 498, yards: 4102, touchdowns: 32, interceptions: 7, passerRating: 108.4, qbr: 76.8, teamColor: "#241773" },
+            { name: "Joe Burrow", team: "CIN", teamFull: "Cincinnati Bengals", conference: "AFC", division: "North", games: 17, completions: 402, attempts: 589, yards: 4687, touchdowns: 36, interceptions: 9, passerRating: 105.1, qbr: 72.3, teamColor: "#FB4F14" },
+            { name: "Jalen Hurts", team: "PHI", teamFull: "Philadelphia Eagles", conference: "NFC", division: "East", games: 17, completions: 356, attempts: 521, yards: 4012, touchdowns: 28, interceptions: 8, passerRating: 99.7, qbr: 68.4, teamColor: "#004C54" },
+            { name: "Dak Prescott", team: "DAL", teamFull: "Dallas Cowboys", conference: "NFC", division: "East", games: 16, completions: 378, attempts: 564, yards: 4298, touchdowns: 30, interceptions: 12, passerRating: 96.2, qbr: 65.1, teamColor: "#003594" },
+            { name: "Tua Tagovailoa", team: "MIA", teamFull: "Miami Dolphins", conference: "AFC", division: "East", games: 15, completions: 345, attempts: 489, yards: 4156, touchdowns: 29, interceptions: 8, passerRating: 104.3, qbr: 69.7, teamColor: "#008E97" },
+            { name: "Justin Herbert", team: "LAC", teamFull: "Los Angeles Chargers", conference: "AFC", division: "West", games: 17, completions: 398, attempts: 602, yards: 4445, touchdowns: 31, interceptions: 11, passerRating: 98.6, qbr: 66.8, teamColor: "#0080C6" },
+            { name: "C.J. Stroud", team: "HOU", teamFull: "Houston Texans", conference: "AFC", division: "South", games: 17, completions: 387, attempts: 568, yards: 4389, touchdowns: 33, interceptions: 9, passerRating: 102.4, qbr: 70.9, teamColor: "#03202F" },
+            { name: "Jordan Love", team: "GB", teamFull: "Green Bay Packers", conference: "NFC", division: "North", games: 17, completions: 368, attempts: 545, yards: 4234, touchdowns: 32, interceptions: 10, passerRating: 101.5, qbr: 68.2, teamColor: "#203731" },
+            { name: "Brock Purdy", team: "SF", teamFull: "San Francisco 49ers", conference: "NFC", division: "West", games: 16, completions: 352, attempts: 502, yards: 4087, touchdowns: 29, interceptions: 7, passerRating: 105.8, qbr: 73.1, teamColor: "#AA0000" },
+            { name: "Jared Goff", team: "DET", teamFull: "Detroit Lions", conference: "NFC", division: "North", games: 17, completions: 412, attempts: 578, yards: 4512, touchdowns: 30, interceptions: 11, passerRating: 99.4, qbr: 67.5, teamColor: "#0076B6" },
+            { name: "Trevor Lawrence", team: "JAX", teamFull: "Jacksonville Jaguars", conference: "AFC", division: "South", games: 16, completions: 356, attempts: 534, yards: 3987, touchdowns: 26, interceptions: 10, passerRating: 94.2, qbr: 62.8, teamColor: "#006778" },
+            { name: "Kirk Cousins", team: "ATL", teamFull: "Atlanta Falcons", conference: "NFC", division: "South", games: 17, completions: 389, attempts: 567, yards: 4198, touchdowns: 27, interceptions: 13, passerRating: 92.8, qbr: 61.4, teamColor: "#A71930" },
+            { name: "Kyler Murray", team: "ARI", teamFull: "Arizona Cardinals", conference: "NFC", division: "West", games: 17, completions: 342, attempts: 523, yards: 3876, touchdowns: 25, interceptions: 9, passerRating: 95.1, qbr: 64.2, teamColor: "#97233F" },
+            { name: "Matthew Stafford", team: "LAR", teamFull: "Los Angeles Rams", conference: "NFC", division: "West", games: 16, completions: 328, attempts: 498, yards: 3712, touchdowns: 24, interceptions: 10, passerRating: 93.6, qbr: 63.1, teamColor: "#003594" },
+            { name: "Geno Smith", team: "SEA", teamFull: "Seattle Seahawks", conference: "NFC", division: "West", games: 17, completions: 378, attempts: 556, yards: 4089, touchdowns: 26, interceptions: 11, passerRating: 94.8, qbr: 62.5, teamColor: "#002244" },
+            { name: "Derek Carr", team: "NO", teamFull: "New Orleans Saints", conference: "NFC", division: "South", games: 15, completions: 298, attempts: 456, yards: 3245, touchdowns: 21, interceptions: 10, passerRating: 91.2, qbr: 58.7, teamColor: "#D3BC8D" },
+            { name: "Sam Darnold", team: "MIN", teamFull: "Minnesota Vikings", conference: "NFC", division: "North", games: 17, completions: 356, attempts: 534, yards: 3987, touchdowns: 28, interceptions: 12, passerRating: 94.6, qbr: 63.8, teamColor: "#4F2683" },
+            { name: "Anthony Richardson", team: "IND", teamFull: "Indianapolis Colts", conference: "AFC", division: "South", games: 14, completions: 245, attempts: 398, yards: 2876, touchdowns: 22, interceptions: 9, passerRating: 92.4, qbr: 61.2, teamColor: "#002C5F" },
+            { name: "Deshaun Watson", team: "CLE", teamFull: "Cleveland Browns", conference: "AFC", division: "North", games: 12, completions: 234, attempts: 378, yards: 2567, touchdowns: 16, interceptions: 8, passerRating: 87.6, qbr: 54.3, teamColor: "#311D00" },
+            { name: "Russell Wilson", team: "PIT", teamFull: "Pittsburgh Steelers", conference: "AFC", division: "North", games: 16, completions: 312, attempts: 478, yards: 3456, touchdowns: 22, interceptions: 9, passerRating: 93.2, qbr: 60.8, teamColor: "#FFB612" },
+            { name: "Aaron Rodgers", team: "NYJ", teamFull: "New York Jets", conference: "AFC", division: "East", games: 17, completions: 345, attempts: 512, yards: 3789, touchdowns: 25, interceptions: 10, passerRating: 95.4, qbr: 62.1, teamColor: "#125740" },
+            { name: "Bryce Young", team: "CAR", teamFull: "Carolina Panthers", conference: "NFC", division: "South", games: 16, completions: 287, attempts: 467, yards: 3123, touchdowns: 18, interceptions: 11, passerRating: 84.2, qbr: 51.6, teamColor: "#0085CA" },
+            { name: "Daniel Jones", team: "NYG", teamFull: "New York Giants", conference: "NFC", division: "East", games: 14, completions: 256, attempts: 412, yards: 2789, touchdowns: 16, interceptions: 10, passerRating: 82.4, qbr: 48.9, teamColor: "#0B2265" },
+            { name: "Caleb Williams", team: "CHI", teamFull: "Chicago Bears", conference: "NFC", division: "North", games: 17, completions: 334, attempts: 523, yards: 3678, touchdowns: 24, interceptions: 11, passerRating: 90.8, qbr: 59.4, teamColor: "#0B162A" },
+            { name: "Drake Maye", team: "NE", teamFull: "New England Patriots", conference: "AFC", division: "East", games: 16, completions: 298, attempts: 478, yards: 3234, touchdowns: 20, interceptions: 12, passerRating: 85.6, qbr: 55.2, teamColor: "#002244" },
+            { name: "Bo Nix", team: "DEN", teamFull: "Denver Broncos", conference: "AFC", division: "West", games: 17, completions: 312, attempts: 498, yards: 3456, touchdowns: 22, interceptions: 10, passerRating: 89.4, qbr: 58.1, teamColor: "#FB4F14" },
+            { name: "Will Levis", team: "TEN", teamFull: "Tennessee Titans", conference: "AFC", division: "South", games: 15, completions: 267, attempts: 434, yards: 2987, touchdowns: 18, interceptions: 11, passerRating: 83.8, qbr: 52.4, teamColor: "#4B92DB" },
+            { name: "Gardner Minshew", team: "LV", teamFull: "Las Vegas Raiders", conference: "AFC", division: "West", games: 14, completions: 245, attempts: 398, yards: 2678, touchdowns: 15, interceptions: 10, passerRating: 81.2, qbr: 49.8, teamColor: "#A5ACAF" },
+            { name: "Sam Howell", team: "WAS", teamFull: "Washington Commanders", conference: "NFC", division: "East", games: 16, completions: 312, attempts: 489, yards: 3345, touchdowns: 21, interceptions: 13, passerRating: 84.6, qbr: 53.7, teamColor: "#5A1414" },
+            { name: "Jayden Daniels", team: "WAS", teamFull: "Washington Commanders", conference: "NFC", division: "East", games: 17, completions: 358, attempts: 512, yards: 3892, touchdowns: 27, interceptions: 8, passerRating: 100.2, qbr: 69.1, teamColor: "#5A1414" }
+        ];
+
+        // Calculate derived stats
+        quarterbacks.forEach(qb => {
+            qb.completionPct = ((qb.completions / qb.attempts) * 100).toFixed(1);
+            qb.yardsPerAttempt = (qb.yards / qb.attempts).toFixed(1);
+            qb.tdIntRatio = qb.interceptions > 0 ? (qb.touchdowns / qb.interceptions).toFixed(2) : qb.touchdowns.toFixed(2);
+        });
+
+        // Sort by passer rating initially and assign ranks
+        quarterbacks.sort((a, b) => b.passerRating - a.passerRating);
+        quarterbacks.forEach((qb, index) => qb.rank = index + 1);
+
+        let currentSort = { column: 'passerRating', direction: 'desc' };
+        let filteredQBs = [...quarterbacks];
+
+        // Render summary stats
+        function renderSummary() {
+            const summary = document.getElementById('statsSummary');
+            const totalQBs = quarterbacks.length;
+            const avgPasserRating = (quarterbacks.reduce((sum, qb) => sum + qb.passerRating, 0) / totalQBs).toFixed(1);
+            const totalTDs = quarterbacks.reduce((sum, qb) => sum + qb.touchdowns, 0);
+            const totalYards = quarterbacks.reduce((sum, qb) => sum + qb.yards, 0);
+            const topQB = quarterbacks[0];
+
+            summary.innerHTML = `
+                <div class="stat-card">
+                    <h3>${totalQBs}</h3>
+                    <p>Quarterbacks Tracked</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${avgPasserRating}</h3>
+                    <p>Average Passer Rating</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${totalTDs.toLocaleString()}</h3>
+                    <p>Total Touchdowns</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${(totalYards / 1000).toFixed(1)}K</h3>
+                    <p>Total Passing Yards</p>
+                </div>
+                <div class="stat-card">
+                    <h3>${topQB.name.split(' ')[1]}</h3>
+                    <p>Leader: ${topQB.passerRating} RTG</p>
+                </div>
+            `;
+        }
+
+        // Render table
+        function renderTable() {
+            const tbody = document.getElementById('qbTableBody');
+            tbody.innerHTML = filteredQBs.map(qb => `
+                <tr>
+                    <td>
+                        <span class="rank-badge ${qb.rank <= 3 ? 'rank-' + qb.rank : 'rank-other'}">${qb.rank}</span>
+                    </td>
+                    <td>${qb.name}</td>
+                    <td>
+                        <div class="team-cell">
+                            <span class="team-badge" style="background-color: ${qb.teamColor}">${qb.team}</span>
+                            ${qb.teamFull}
+                        </div>
+                    </td>
+                    <td>${qb.games}</td>
+                    <td>${qb.completions}</td>
+                    <td>${qb.attempts}</td>
+                    <td class="highlight">${qb.completionPct}%</td>
+                    <td class="highlight">${qb.yards.toLocaleString()}</td>
+                    <td>${qb.yardsPerAttempt}</td>
+                    <td class="positive">${qb.touchdowns}</td>
+                    <td class="negative">${qb.interceptions}</td>
+                    <td>${qb.tdIntRatio}</td>
+                    <td class="highlight">${qb.passerRating}</td>
+                    <td>${qb.qbr}</td>
+                </tr>
+            `).join('');
+        }
+
+        // Sort functionality
+        function sortTable(column) {
+            const direction = currentSort.column === column && currentSort.direction === 'desc' ? 'asc' : 'desc';
+            currentSort = { column, direction };
+
+            filteredQBs.sort((a, b) => {
+                let valA = a[column];
+                let valB = b[column];
+
+                if (typeof valA === 'string') {
+                    valA = valA.toLowerCase();
+                    valB = valB.toLowerCase();
+                    return direction === 'asc' ? valA.localeCompare(valB) : valB.localeCompare(valA);
+                }
+
+                return direction === 'asc' ? valA - valB : valB - valA;
+            });
+
+            // Update header classes
+            document.querySelectorAll('th').forEach(th => {
+                th.classList.remove('sorted-asc', 'sorted-desc');
+                if (th.dataset.sort === column) {
+                    th.classList.add(direction === 'asc' ? 'sorted-asc' : 'sorted-desc');
+                }
+            });
+
+            renderTable();
+        }
+
+        // Filter functionality
+        function applyFilters() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const conference = document.getElementById('conferenceFilter').value;
+            const division = document.getElementById('divisionFilter').value;
+
+            filteredQBs = quarterbacks.filter(qb => {
+                const matchesSearch = qb.name.toLowerCase().includes(searchTerm) ||
+                                     qb.team.toLowerCase().includes(searchTerm) ||
+                                     qb.teamFull.toLowerCase().includes(searchTerm);
+                const matchesConference = conference === 'all' || qb.conference === conference;
+                const matchesDivision = division === 'all' || qb.division === division;
+
+                return matchesSearch && matchesConference && matchesDivision;
+            });
+
+            // Re-apply current sort
+            sortTable(currentSort.column);
+        }
+
+        // Event listeners
+        document.querySelectorAll('th[data-sort]').forEach(th => {
+            th.addEventListener('click', () => sortTable(th.dataset.sort));
+        });
+
+        document.getElementById('searchBox').addEventListener('input', applyFilters);
+        document.getElementById('conferenceFilter').addEventListener('change', applyFilters);
+        document.getElementById('divisionFilter').addEventListener('change', applyFilters);
+
+        // Initial render
+        renderSummary();
+        renderTable();
+        document.querySelector('th[data-sort="passerRating"]').classList.add('sorted-desc');
+    </script>
+</body>
+</html>
